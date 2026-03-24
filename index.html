@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>保險雙系統：事業體管理利益計算器</title>
+    <style>
+        body { font-family: "PingFang TC", "Microsoft JhengHei", sans-serif; background-color: #f0f4f8; padding: 20px; color: #333; }
+        .container { max-width: 1100px; margin: 0 auto; }
+        .card { background: #fff; border-radius: 12px; padding: 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 850px) { .grid { grid-template-columns: 1fr; } }
+        h2 { text-align: center; color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; }
+        .input-section { background: #e8f5e9; border: 2px solid #4caf50; }
+        .ora-box { background: #fff3e0; border: 2px solid #ff9800; border-radius: 12px; padding: 15px; }
+        .ann-box { background: #e3f2fd; border: 2px solid #2196f3; border-radius: 12px; padding: 15px; }
+        .input-row { display: flex; align-items: center; margin-bottom: 8px; gap: 10px; }
+        .input-row label { flex: 1; font-weight: bold; }
+        .input-row input, select { flex: 1.5; padding: 10px; border: 1px solid #ccc; border-radius: 6px; }
+        .row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; align-items: center; }
+        .value { color: #d32f2f; font-weight: bold; font-size: 1.15em; }
+        .diff-label { font-size: 0.8em; color: #27ae60; background: #e8f5e9; padding: 2px 6px; border-radius: 4px; margin-top: 4px; display: inline-block; }
+        .ann-title { color: #8B0000 !important; text-align: center; font-weight: bold; }
+        .ann-row { display: flex; flex-direction: column; padding: 12px 0; border-bottom: 1px solid #eee; }
+        .ann-main-line { display: flex; justify-content: space-between; align-items: center; width: 100%; }
+        .ann-sub-line { font-size: 0.82em; color: #555; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; background: #f9f9f9; padding: 6px 10px; border-radius: 4px; }
+        .ann-sum-box { font-weight: bold; color: #2e7d32; border-left: 2px solid #ccc; padding-left: 10px; font-size: 1.25em; }
+        .biz-box { margin-top: 20px; background: #fafafa; padding: 15px; border-radius: 10px; border: 1px dashed #ff9800; }
+        .fyc-display { text-align: center; font-size: 1.3em; font-weight: bold; color: #2e7d32; padding: 10px; background: #fff; border-radius: 8px; border: 1px solid #eee; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h2>📊 保險雙系統：利益試算對比</h2>
+    <div class="card input-section">
+        <div class="grid">
+            <div>
+                <div class="input-row"><label>醫療險保費</label><input type="number" id="p_med" value="1000000"></div>
+                <div class="input-row"><label>長年期壽險</label><input type="number" id="p_life" value="0"></div>
+                <div class="input-row"><label>投資型保單</label><input type="number" id="p_inv" value="0"></div>
+            </div>
+            <div class="fyc-display">FYC 換算業績<br><span id="total_fyc">$0</span></div>
+        </div>
+    </div>
+    <div class="grid" style="margin-bottom:20px;">
+        <div class="ora-box">
+            <h4>🍊 橘子：報件業務與主管</h4>
+            <div class="input-row"><label>報件業務</label>
+                <select id="ora_p">
+                    <option value="4">主任 (64%)</option>
+                    <option value="3">襄理 (68%)</option>
+                    <option value="2">經理 (72%)</option>
+                    <option value="1">事業體經理 (72%)</option>
+                    <option value="0" selected>處經理 (82%)</option>
+                </select>
+            </div>
+            <div class="input-row"><label>直屬主管</label><select id="ora_b"></select></div>
+        </div>
+        <div class="ann-box">
+            <h4>安安：報件業務與主管</h4>
+            <div class="input-row"><label>報件業務</label>
+                <select id="ann_p">
+                    <option value="4">襄理 (70%)</option>
+                    <option value="3">經理 (75%)</option>
+                    <option value="2">處經理 (80%)</option>
+                    <option value="1">協理 (86%)</option>
+                    <option value="0" selected>副總 (90%)</option>
+                </select>
+            </div>
+            <div class="input-row"><label>直屬主管</label><select id="ann_b"></select></div>
+        </div>
+    </div>
+    <div class="grid">
+        <div class="card" style="border-top: 8px solid #ff9800;">
+            <h3 style="color:#ef6c00; text-align:center;">🍊 橘子</h3>
+            <div id="orange_results"></div>
+            <div class="biz-box">
+                <h4 style="margin:0 0 10px 0; color:#e65100;">🏢 事業體利益明細</h4>
+                <div class="row"><span>服務津貼 (10%)</span><span class="value" id="o_b1">$0</span></div>
+                <div class="row"><span>繼續率 (28%)</span><span class="value" id="o_b2">$0</span></div>
+                <div class="row"><span>年終獎金 (6%)</span><span class="value" id="o_b3">$0</span></div>
+                <div class="row" style="border:none; font-weight:bold;"><span>事業體總利益</span><span class="value" id="o_btotal">$0</span></div>
+                <div style="border-top:2px solid #ff9800; margin-top:10px; padding-top:10px;">
+                    <b>扣除廣告公益後 (57.6%)：</b><div id="o_net_profit" style="text-align:right; font-weight:900; color:#1a237e; font-size:1.2em;">$0</div>
+                </div>
+            </div>
+        </div>
+        <div class="card" style="border-top: 8px solid #2196f3;">
+            <h3 class="ann-title">安安</h3>
+            <div id="ann_results"></div>
+        </div>
+    </div>
+</div>
+<script>
+const oraRanks = [{name:"處經理",pct:0.82},{name:"事業體經理",pct:0.72},{name:"經理",pct:0.72},{name:"襄理",pct:0.68},{name:"主任",pct:0.64}];
+const annRanks = [{name:"副總",pct:0.90},{name:"協理",pct:0.86},{name:"處經理",pct:0.80},{name:"經理",pct:0.75},{name:"襄理",pct:0.70}];
+
+function updateBossOptions(type) {
+    const pIdx = parseInt(document.getElementById(type + '_p').value);
+    const bossSelect = document.getElementById(type + '_b');
+    const ranks = (type === 'ora') ? oraRanks : annRanks;
+    bossSelect.innerHTML = '';
+    for (let i = pIdx; i >= 0; i--) {
+        if (i === pIdx) {
+            if (type === 'ora' && (i === 1 || i === 2)) {
+                bossSelect.add(new Option(ranks[i].name + " (平階輔導 3.2%)", i + "_flat"));
+            } else if (type === 'ann' && i === 1) {
+                bossSelect.add(new Option(ranks[i].name + " (平階輔導 2%)", i + "_flat"));
+            }
+        } else { bossSelect.add(new Option(ranks[i].name, i)); }
+    }
+    bossSelect.add(new Option("無更高主管", "-1"));
+    doCalculateAll();
+}
+
+function doCalculateAll() {
+    const pMed = parseFloat(document.getElementById('p_med').value) || 0;
+    const pLife = parseFloat(document.getElementById('p_life').value) || 0;
+    const pInv = parseFloat(document.getElementById('p_inv').value) || 0;
+    const totalFYC = (pMed*0.3) + (pLife*0.8) + (pInv*0.07);
+    const b1 = (pMed+pLife)*0.1; const b2 = (pMed*0.3+pLife)*0.28; const b3 = (totalFYC-pInv*0.07)*0.06;
+    document.getElementById('total_fyc').innerText = '$' + Math.round(totalFYC).toLocaleString();
+    renderOra(parseInt(document.getElementById('ora_p').value), document.getElementById('ora_b').value, totalFYC, b1, b2, b3);
+    renderAnn(parseInt(document.getElementById('ann_p').value), document.getElementById('ann_b').value, totalFYC, b1, b2, b3);
+}
+
+function renderOra(pIdx, bVal, fyc, b1, b2, b3) {
+    let html = '';
+    const bizNet = (b1 + b2 + b3) * 0.576;
+    oraRanks.forEach((rank, i) => {
+        // --- 事業體經理作為主管的特殊邏輯渲染 ---
+        if (i === 1 && bVal === "1") { // 如果選事業體經理為直屬主管
+            let m_pct = 0;
+            let tag_text = "";
+            if (pIdx === 2) { m_pct = 0.032; tag_text = "平階輔導 (3.2%) + 事業體淨利"; }
+            else if (pIdx === 3) { m_pct = 0.04; tag_text = "組織差額 (4%) + 事業體淨利"; }
+            else if (pIdx === 4) { m_pct = 0.08; tag_text = "組織差額 (8%) + 事業體淨利"; }
+            
+            if (m_pct > 0) {
+                const total_m = (fyc * m_pct) + bizNet;
+                html += `<div class="row" style="background:#fff3e0;"><div class="rank-info"><b>事業體經理 (直屬主管)</b><span class="diff-label">${tag_text}</span></div><span class="value">$${Math.round(total_m).toLocaleString()}</span></div>`;
+                return; // 跳過原有的循環渲染，由上面這行取代
+            }
+        }
+        
+        // --- 處理平階輔導 (經理對經理) ---
+        if (bVal.includes("_flat") && i === parseInt(bVal)) {
+            const m = fyc * 0.032;
+            html += `<div class="row" style="background:#fff3e0;"><div class="rank-info"><b>${rank.name} (直屬主管)</b><span class="diff-label">平階輔導 (3.2%)</span></div><span class="value">$${Math.round(m).toLocaleString()}</span></div>`;
+        }
+
+        // --- 正常渲染 ---
+        let tag = (i===pIdx) ? "報件業務本人" : (i==parseInt(bVal) && !bVal.includes("_flat")) ? "直屬主管(含跳階)" : (i<parseInt(bVal)) ? "層級差額" : "";
+        if (tag) {
+            let money = (i===pIdx) ? fyc*rank.pct : (i==parseInt(bVal)) ? fyc*(rank.pct-oraRanks[pIdx].pct) : fyc*(rank.pct-oraRanks[i+1].pct);
+            let displayMoney = `$${Math.round(money).toLocaleString()}`;
+            
+            // 事業體經理本人報件時拆分顯示
+            if (i === pIdx && rank.name === "事業體經理") {
+                displayMoney = `$${Math.round(money).toLocaleString()} + $${Math.round(bizNet).toLocaleString()} = $${Math.round(money+bizNet).toLocaleString()}`;
+            }
+            html += `<div class="row"><div class="rank-info"><b>${rank.name}</b><span class="diff-label">${tag}</span></div><span class="value">${displayMoney}</span></div>`;
+        }
+    });
+    document.getElementById('orange_results').innerHTML = html;
+    document.getElementById('o_b1').innerText = '$' + Math.round(b1).toLocaleString();
+    document.getElementById('o_b2').innerText = '$' + Math.round(b2).toLocaleString();
+    document.getElementById('o_b3').innerText = '$' + Math.round(b3).toLocaleString();
+    document.getElementById('o_btotal').innerText = '$' + Math.round(b1+b2+b3).toLocaleString();
+    document.getElementById('o_net_profit').innerText = '$' + Math.round(bizNet).toLocaleString();
+}
+
+function renderAnn(pIdx, bVal, fyc, b1B, b2B, b3B) {
+    let html = '';
+    annRanks.forEach((rank, i) => {
+        if (bVal === "1_flat" && i === 1) {
+            const bMoney = fyc * 0.02;
+            html += `<div class="ann-row" style="background:#e3f2fd;"><div class="ann-main-line"><div class="rank-info"><b>${rank.name} (直屬主管)</b><span class="diff-label">平階輔導 (2%)</span></div><span class="value">$${Math.round(bMoney).toLocaleString()}</span></div><div class="ann-sub-line"><span>服津: $0 | 繼續率: $0 | 年終: $0</span><span class="ann-sum-box">表二利益合計: $0</span></div></div>`;
+        }
+        let ratio = 0; let tag = "";
+        if (i === pIdx) { ratio = rank.pct; tag = "報件業務本人"; }
+        else if (i == parseInt(bVal) && !bVal.includes("_flat")) { ratio = rank.pct - annRanks[pIdx].pct; tag = "直屬主管(含跳階)"; }
+        else if (i < parseInt(bVal) && i !== pIdx) { ratio = rank.pct - annRanks[i+1].pct; tag = "層級差額"; }
+        else if (i < pIdx && bVal === "-1") { ratio = rank.pct - annRanks[i+1].pct; tag = "層級差額"; }
+
+        if (ratio > 0 || (i === 0 && b1B > 0)) {
+            const m_fyc = fyc * ratio; 
+            let m_b3 = b3B * ratio; 
+            let m_b1 = (i===0) ? b1B*0.9 : 0; 
+            let m_b2 = 0;
+            if (i === pIdx && i === 1) { m_b1 = b1B * 0.86; m_b2 = b2B * 0.86; m_b3 = b3B * 0.86; } 
+            else {
+                if (i <= 2) {
+                    if (i === 2) m_b2 = (pIdx >= 2 && (parseInt(bVal) === 2 || bVal === "-1" || pIdx === 2)) ? b2B * 0.5 : 0;
+                    if (i === 1) { 
+                        if (pIdx === 1 && bVal === "1_flat") m_b2 = 0; 
+                        else if (pIdx > 1) { const low = (pIdx > 2 && parseInt(bVal) > 1) ? 0 : 0.5; m_b2 = (i == parseInt(bVal)) ? b2B * (0.86 - low) : b2B * 0.06; }
+                    }
+                    if (i === 0) { 
+                        if (pIdx > 0) { const low = (i == parseInt(bVal)) ? (pIdx > 1 && parseInt(bVal) > 1 ? 0 : (pIdx >= 1 ? 0.86 : 0.5)) : 0.86; m_b2 = (i == parseInt(bVal)) ? b2B * (0.9 - low) : b2B * 0.04; } else if (pIdx === 0) m_b2 = b2B * 0.9;
+                    }
+                }
+                if (pIdx === 1 && i === 0) { m_b1 = b1B * 0.9; m_b3 = b3B * (0.9 - 0.86); }
+            }
+            const b2Total = m_b1 + m_b2 + m_b3;
+            html += `<div class="ann-row"><div class="ann-main-line"><div class="rank-info"><b>${rank.name}</b><span class="diff-label">${tag}</span></div><span class="value">$${Math.round(m_fyc + b2Total).toLocaleString()}</span></div><div class="ann-sub-line"><span>服津: $${Math.round(m_b1).toLocaleString()} | 繼續率: $${Math.round(m_b2).toLocaleString()} | 年終: $${Math.round(m_b3).toLocaleString()}</span><span class="ann-sum-box">表二利益合計: $${Math.round(b2Total).toLocaleString()}</span></div></div>`;
+        }
+    });
+    document.getElementById('ann_results').innerHTML = html;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('input').forEach(el => el.addEventListener('input', doCalculateAll));
+    document.getElementById('ora_p').addEventListener('change', () => updateBossOptions('ora'));
+    document.getElementById('ann_p').addEventListener('change', () => updateBossOptions('ann'));
+    document.getElementById('ora_b').addEventListener('change', doCalculateAll);
+    document.getElementById('ann_b').addEventListener('change', doCalculateAll);
+    updateBossOptions('ora'); updateBossOptions('ann');
+});
+</script>
+</body>
+</html>
